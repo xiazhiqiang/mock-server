@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+  </head>
+  <body>
+    <h1>WebSocket 测试</h1>
+    <div>
+      <input type="text" id="messageInput" placeholder="输入消息" />
+      <button onclick="sendMessage()">发送</button>
+      <button onclick="sendPing()">Ping</button>
+      <button onclick="sendBroadcast()">广播</button>
+    </div>
+    <div id="messages"></div>
+
+    <script>
+      const ws = new WebSocket("ws://localhost:4000/ws/api/chat");
+      const messagesDiv = document.getElementById("messages");
+
+      ws.onopen = function (event) {
+        addMessage("连接已建立");
+      };
+
+      ws.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+        addMessage(`收到: ${JSON.stringify(data)}`);
+      };
+
+      ws.onerror = function (error) {
+        addMessage(`错误: ${error}`);
+      };
+
+      ws.onclose = function () {
+        addMessage("连接已关闭");
+      };
+
+      function sendMessage() {
+        const input = document.getElementById("messageInput");
+        const message = input.value;
+        if (message) {
+          ws.send(
+            JSON.stringify({
+              type: "echo",
+              message: message,
+              timestamp: new Date().toISOString(),
+            })
+          );
+          input.value = "";
+        }
+      }
+
+      function sendPing() {
+        ws.send(JSON.stringify({ type: "ping" }));
+      }
+
+      function sendBroadcast() {
+        const input = document.getElementById("messageInput");
+        const message = input.value;
+        if (message) {
+          ws.send(
+            JSON.stringify({
+              type: "broadcast",
+              message: message,
+            })
+          );
+          input.value = "";
+        }
+      }
+
+      function addMessage(text) {
+        const messageDiv = document.createElement("div");
+        messageDiv.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${text}`;
+        messagesDiv.prepend(messageDiv);
+      }
+    </script>
+  </body>
+</html>

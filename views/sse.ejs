@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <h1>SSE 实时数据测试</h1>
+    <div id="messages"></div>
+    <div id="notifications"></div>
+
+    <script>
+      const messagesDom = document.getElementById("messages");
+      const notificationsDom = document.getElementById("notifications");
+
+      // 连接到 SSE 端点
+      const eventSource = new EventSource(
+        // "http://localhost:4000/sse/events?eventType=notification&interval=1000"
+        "http://localhost:4000/sse/events?interval=1000"
+      );
+
+      eventSource.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+        console.log("收到消息:", data);
+
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${JSON.stringify(
+          data
+        )}`;
+        messagesDom.prepend(div);
+      };
+
+      eventSource.addEventListener("notification", function (event) {
+        const data = JSON.parse(event.data);
+        console.log("收到 notification 事件:", event.data);
+
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${JSON.stringify(
+          data
+        )}`;
+        notificationsDom.prepend(div);
+      });
+
+      eventSource.onerror = function (error) {
+        console.error("SSE 错误:", error);
+      };
+    </script>
+  </body>
+</html>
